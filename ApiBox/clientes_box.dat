@@ -1,0 +1,13 @@
+[
+    {
+        "division": "Semipesado",
+        "edad": 20,
+        "estado": "Activo",
+        "id": 1,
+        "nombre": "William Ortiz ",
+        "notas": "20-10-0 10KO",
+        "perfil": "Profesional",
+        "peso_lbs": 175.0,
+        "telefono": "55223399"
+    }
+]

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-zinc-950">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club de Boxeo UMG - Panel de Control</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Estilo de scrollbars oscuros */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    /* Estilos de bordes y enfoque para modo oscuro premium */
+    input, select, textarea {
+      background-color: #18181b !important;
+      border: 1px solid #27272a !important;
+      color: #f4f4f5 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #ef4444 !important;
+      --tw-ring-color: #ef4444 !important;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="text-zinc-100 min-h-screen flex flex-col pb-12">
+
+  <!-- ENCABEZADO DE CONTROL -->
+  <header class="bg-zinc-900/90 border-b border-zinc-800 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Icono de Guante de Boxeo / Escudo Deportivo -->
+        <div class="bg-red-600 p-2 rounded-xl shadow-lg shadow-red-900/40">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight font-display text-white flex items-center gap-2">
+            UMG FIGHT CLUB <span class="text-xs bg-red-600/20 text-red-500 px-2 py-0.5 rounded-full font-mono">V2.0</span>
+          </h1>
+          <p class="text-xs text-zinc-400">Sistema Oficial de Registro y Categorización de Atletas</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <img src="https://umg.edu.gt/img/Umg.png" alt="Logo UMG" class="w-9 h-9 object-contain brightness-110" onerror="this.style.display='none'" />
+        <div class="flex items-center gap-2 bg-zinc-950 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-zinc-800">
+          <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+          <span id="ip-indicator" class="text-zinc-300 font-mono">Conectando...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-8 w-full flex-grow">
+
+    <!-- SECCIÓN DE KPIS / METRICAS DEL DASHBOARD -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      <div class="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl shadow-md">
+        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Total Atletas</p>
+        <h3 id="kpi-total" class="text-3xl font-bold font-display text-white mt-1">--</h3>
+        <div class="text-[10px] text-zinc-500 mt-1">Registrados globalmente</div>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl shadow-md border-l-4 border-l-emerald-500">
+        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Membresía Activa</p>
+        <h3 id="kpi-activos" class="text-3xl font-bold font-display text-emerald-400 mt-1">--</h3>
+        <div class="text-[10px] text-zinc-500 mt-1">Al día con sus cuotas</div>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl shadow-md border-l-4 border-l-red-500">
+        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Pagos Vencidos</p>
+        <h3 id="kpi-vencidos" class="text-3xl font-bold font-display text-red-500 mt-1">--</h3>
+        <div class="text-[10px] text-red-500/80 mt-1">Alerta de suspensión</div>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl shadow-md border-l-4 border-l-blue-500">
+        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Becas / Apoyos</p>
+        <h3 id="kpi-becados" class="text-3xl font-bold font-display text-blue-400 mt-1">--</h3>
+        <div class="text-[10px] text-zinc-500 mt-1">Deportistas becados</div>
+      </div>
+      <div class="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl shadow-md col-span-2 lg:col-span-1 border-l-4 border-l-amber-500">
+        <p class="text-xs text-zinc-400 font-semibold uppercase tracking-wider">Competidores</p>
+        <h3 id="kpi-competidores" class="text-3xl font-bold font-display text-amber-400 mt-1">--</h3>
+        <div class="text-[10px] text-zinc-500 mt-1">Récord Amateur/Pro</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- FORMULARIO DE ACCIÓN (REGISTRAR/EDITAR) -->
+      <div class="lg:col-span-5">
+        <div class="bg-zinc-900 rounded-2xl shadow-xl border border-zinc-800 overflow-hidden sticky top-24">
+          <div class="bg-zinc-850 px-6 py-5 border-b border-zinc-800 flex justify-between items-center">
+            <div>
+              <h2 id="form-title" class="text-lg font-bold font-display text-white tracking-tight">Afiliar Nuevo Atleta</h2>
+              <p class="text-xs text-zinc-400 mt-1">Rellene los datos de peso para el cálculo automático de categoría.</p>
+            </div>
+            <button id="btn-cancelar-edicion" class="hidden text-xs bg-zinc-800 hover:bg-zinc-750 text-zinc-300 font-bold px-3 py-1.5 rounded-lg border border-zinc-700 transition" onclick="cancelarEdicion()">
+              Cancelar Edición
+            </button>
+          </div>
+          
+          <form id="form-atleta" class="p-6 space-y-4">
+            <input type="hidden" id="atleta-id" value="" />
+            
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Nombre o Alias del Boxeador</label>
+              <input type="text" id="nombre" class="w-full px-3.5 py-2.5 rounded-lg text-sm transition" placeholder="Ej. Carlos 'El Trueno' Mendoza" required />
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Teléfono de Contacto</label>
+                <input type="tel" id="telefono" class="w-full px-3.5 py-2.5 rounded-lg text-sm transition" placeholder="Ej. 5025-1234" required />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Edad (Años)</label>
+                <input type="number" id="edad" min="5" max="99" class="w-full px-3.5 py-2.5 rounded-lg text-sm transition" placeholder="Ej. 24" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Peso en Libras (Lbs)</label>
+                <div class="relative">
+                  <input type="number" step="0.1" id="peso" class="w-full px-3.5 py-2.5 pr-12 rounded-lg text-sm transition font-semibold text-red-400" placeholder="0.0" oninput="previsualizarCategoria(this.value)" required />
+                  <span class="absolute right-3.5 top-2.5 text-xs font-bold text-zinc-500">Lbs</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">División Estimada</label>
+                <div id="badge-preview-categoria" class="w-full h-10 px-3.5 rounded-lg flex items-center justify-center text-xs font-bold bg-zinc-950 text-zinc-400 border border-zinc-800 transition-all duration-300">
+                  Sin peso definido
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Tipo de Perfil</label>
+                <select id="tipo_cliente" class="w-full px-3.5 py-2.5 rounded-lg text-sm transition cursor-pointer" required>
+                  <option value="Recreativo">Recreativo</option>
+                  <option value="Amateur">Amateur</option>
+                  <option value="Profesional">Profesional</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Estado de Pago</label>
+                <select id="estado_pago" class="w-full px-3.5 py-2.5 rounded-lg text-sm transition cursor-pointer" required>
+                  <option value="Activo">Activo</option>
+                  <option value="Vencido">Vencido</option>
+                  <option value="Becado">Becado</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Historial Médico, Récord o Notas</label>
+              <textarea id="observaciones" class="w-full px-3.5 py-2.5 rounded-lg text-sm h-24 resize-none transition" placeholder="Récord peleas (G-P-E), lesiones activas, tipo de sangre o alergias..." required></textarea>
+            </div>
+
+            <button type="submit" id="btn-submit-form" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg text-sm transition shadow-lg shadow-red-950/40 flex items-center justify-center gap-2 mt-2">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span>Inscribir Atleta</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TABLA GENERAL Y CARDS MÓVILES -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-zinc-900 rounded-2xl shadow-xl border border-zinc-800 overflow-hidden">
+          
+          <div class="bg-zinc-850 px-6 py-4 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold font-display text-white">Gimnasio de Combate</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">Nómina de boxeadores activos y de competencia.</p>
+            </div>
+            <button id="btn-actualizar" class="bg-zinc-850 hover:bg-zinc-800 text-zinc-200 font-bold text-xs px-4 py-2 rounded-xl border border-zinc-700 transition shadow-sm flex items-center justify-center gap-2">
+              🔄 Sincronizar Datos
+            </button>
+          </div>
+
+          <!-- Tabla de Escritorio (Oculta en móviles) -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-zinc-950 text-zinc-400 uppercase text-[10px] font-bold tracking-wider border-b border-zinc-800">
+                  <th class="py-3 px-5">ID</th>
+                  <th class="py-3 px-5">Peleador</th>
+                  <th class="py-3 px-5">Peso (lbs)</th>
+                  <th class="py-3 px-5">División</th>
+                  <th class="py-3 px-5 text-center">Estado</th>
+                  <th class="py-3 px-5 text-right">Ficha</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-atletas" class="divide-y divide-zinc-800 bg-zinc-900 text-sm">
+                <!-- Se inyecta dinámicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tarjetas para Móviles (Oculto en desktop) -->
+          <div id="mobile-cards-container" class="block md:hidden p-4 space-y-3 bg-zinc-950">
+            <!-- Se inyecta dinámicamente -->
+          </div>
+
+          <!-- Estado Vacío -->
+          <div id="empty-state" class="hidden py-20 px-4 flex flex-col items-center justify-center text-center">
+            <div class="bg-zinc-800/40 p-4 rounded-full mb-3 text-zinc-600">
+              <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-zinc-300">Sin Atletas Registrados</h3>
+            <p class="text-xs text-zinc-500 max-w-xs mt-1">Empieza inscribiendo al primer peleador utilizando el panel de afiliación.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL: FICHA DE DETALLES DEL BOXEADOR -->
+  <div id="modal-ver" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 max-w-lg w-full overflow-hidden transform scale-95 transition-all duration-300">
+      <div class="bg-zinc-950 text-white px-6 py-5 flex justify-between items-center border-b border-zinc-850">
+        <h3 class="text-lg font-bold font-display flex items-center gap-2 text-white">
+          🥊 FICHA CLÍNICA & DEPORTIVA
+        </h3>
+        <button onclick="cerrarModal('modal-ver')" class="text-zinc-500 hover:text-white text-2xl font-bold transition">&times;</button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="flex items-center gap-4 border-b border-zinc-800 pb-4">
+          <div class="bg-red-600/10 text-red-500 w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg font-display" id="ver-inicial">
+            -
+          </div>
+          <div>
+            <h4 id="ver-nombre" class="text-base font-bold text-white leading-tight">--</h4>
+            <p class="text-xs text-zinc-400 mt-1 flex items-center gap-2">
+              <span>ID Atleta: <strong id="ver-id" class="text-red-500 font-mono"></strong></span>
+              <span class="text-zinc-600">|</span>
+              <span id="ver-telefono"></span>
+            </p>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-center">
+            <p class="text-[10px] font-bold text-zinc-500 uppercase">Edad</p>
+            <p id="ver-edad" class="text-sm font-bold text-zinc-200 mt-1"></p>
+          </div>
+          <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-center">
+            <p class="text-[10px] font-bold text-zinc-500 uppercase">Peso</p>
+            <p id="ver-peso" class="text-sm font-bold text-zinc-200 mt-1"></p>
+          </div>
+          <div class="bg-zinc-950 p-3 rounded-xl border border-zinc-800 text-center">
+            <p class="text-[10px] font-bold text-zinc-500 uppercase">División</p>
+            <p id="ver-categoria" class="text-xs font-black text-red-400 mt-1.5 uppercase tracking-wide"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 border-b border-zinc-800 pb-4">
+          <div>
+            <p class="text-[10px] font-bold text-zinc-500 uppercase mb-1.5">Perfil de Boxeador</p>
+            <span id="ver-tipo" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-zinc-500 uppercase mb-1.5">Estado de Pago</p>
+            <span id="ver-estado" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold text-zinc-500 uppercase mb-2">Historial Clínico / Deportivo / Récord</p>
+          <div id="ver-observaciones" class="text-xs text-zinc-300 bg-zinc-950 p-4 rounded-xl border border-zinc-800 leading-relaxed max-h-40 overflow-y-auto font-mono"></div>
+        </div>
+      </div>
+      <div class="bg-zinc-950 px-6 py-4 flex justify-end gap-3 border-t border-zinc-850">
+        <button onclick="cerrarModal('modal-ver')" class="bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-lg transition">Regresar al Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR ELIMINACIÓN -->
+  <div id="modal-eliminar" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 max-w-sm w-full overflow-hidden transform scale-95 transition-all duration-300">
+      <div class="p-6 text-center">
+        <div class="w-14 h-14 bg-red-950 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-800">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">¿Dar de baja al atleta?</h3>
+        <p class="text-xs text-zinc-400 mt-2">Esta acción borrará permanentemente la ficha médica y deportiva del boxeador <strong id="eliminar-nombre" class="text-red-400 font-semibold"></strong>.</p>
+      </div>
+      <div class="bg-zinc-950 px-6 py-4 flex gap-3">
+        <button onclick="cerrarModal('modal-eliminar')" class="bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-xs font-bold px-4 py-2.5 rounded-lg transition w-full">Conservar Atleta</button>
+        <button id="confirm-btn-eliminar" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition w-full">Sí, Dar de Baja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOASTS -->
+  <div id="toast-container" class="fixed bottom-5 right-5 space-y-2 z-50 pointer-events-none"></div>
+
+  <script>
+    // DETECCIÓN DINÁMICA DE LA IP DEL SERVIDOR (Permite abrir la interfaz en el celular)
+    const API = window.location.origin === 'null' || window.location.protocol === 'file:' 
+      ? 'http://localhost:8081' 
+      : window.location.origin;
+
+    // Indicador visual de la IP conectada para fácil rastreo de red
+    document.getElementById('ip-indicator').textContent = `Red IP: ${window.location.host || 'Local'}`;
+
+    let idEliminarGlobal = null;
+
+    // Abre los Modales con transiciones fluidas
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      setTimeout(() => {
+        el.children[0].classList.remove('scale-95');
+        el.children[0].classList.add('scale-100');
+      }, 50);
+    }
+
+    // Cierra los Modales con transiciones fluidas
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      el.children[0].classList.remove('scale-100');
+      el.children[0].classList.add('scale-95');
+      setTimeout(() => {
+        el.classList.add('hidden');
+      }, 150);
+    }
+
+    // Notificaciones estilizadas dinámicas (Toasts)
+    function lanzarNotificacion(titulo, mensaje, esError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl shadow-2xl border text-sm w-80 bg-zinc-900 pointer-events-auto transition-all duration-300 transform translate-y-10 opacity-0 flex flex-col ${
+        esError ? 'border-l-4 border-l-red-500 border-zinc-800' : 'border-l-4 border-l-emerald-500 border-zinc-800'
+      }`;
+      
+      toast.innerHTML = `
+        <h4 class="font-bold text-white">${titulo}</h4>
+        <p class="text-xs text-zinc-400 mt-0.5">${mensaje}</p>
+      `;
+      
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.remove('translate-y-10', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Regla de color para las divisiones/categorías de peso
+    function colorCategoria(cat) {
+      switch (cat) {
+        case 'Pesado': return 'bg-red-500/10 text-red-400 border-red-900/30';
+        case 'Crucero': return 'bg-amber-500/10 text-amber-400 border-amber-900/30';
+        case 'Semipesado': return 'bg-yellow-500/10 text-yellow-400 border-yellow-900/30';
+        case 'Mediano': return 'bg-emerald-500/10 text-emerald-400 border-emerald-900/30';
+        case 'Welter': return 'bg-cyan-500/10 text-cyan-400 border-cyan-900/30';
+        case 'Ligero': return 'bg-blue-500/10 text-blue-400 border-blue-900/30';
+        default: return 'bg-zinc-500/10 text-zinc-400 border-zinc-800';
+      }
+    }
+
+    // Regla de color para el estado de pago
+    function colorEstadoPago(estado) {
+      switch(estado) {
+        case 'Activo': return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        case 'Vencido': return 'bg-red-500/10 text-red-400 border border-red-500/20';
+        case 'Becado': return 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
+        default: return 'bg-zinc-500/10 text-zinc-400 border border-zinc-800';
+      }
+    }
+
+    // Previsualizador dinámico de categoría en el formulario
+    function previsualizarCategoria(pesoVal) {
+      const peso = parseFloat(pesoVal);
+      const previewEl = document.getElementById('badge-preview-categoria');
+      if (isNaN(peso) || peso <= 0) {
+        previewEl.textContent = "Sin peso definido";
+        previewEl.className = "w-full h-10 px-3.5 rounded-lg flex items-center justify-center text-xs font-bold bg-zinc-950 text-zinc-500 border border-zinc-800";
+        return;
+      }
+
+      let categoria = "Pesado";
+      if (peso <= 108) categoria = "Minimosca";
+      else if (peso <= 115) categoria = "Supermosca";
+      else if (peso <= 126) categoria = "Pluma";
+      else if (peso <= 135) categoria = "Ligero";
+      else if (peso <= 147) categoria = "Welter";
+      else if (peso <= 160) categoria = "Mediano";
+      else if (peso <= 175) categoria = "Semipesado";
+      else if (peso <= 200) categoria = "Crucero";
+
+      previewEl.textContent = categoria;
+      previewEl.className = `w-full h-10 px-3.5 rounded-lg flex items-center justify-center text-xs font-black uppercase tracking-wider border transition-all duration-300 ${colorCategoria(categoria)}`;
+    }
+
+    // Calcula la categoría como string para enviarla al backend
+    function calcularCategoria(peso) {
+      const p = parseFloat(peso);
+      if (isNaN(p) || p <= 0) return "Pesado";
+      if (p <= 108) return "Minimosca";
+      if (p <= 115) return "Supermosca";
+      if (p <= 126) return "Pluma";
+      if (p <= 135) return "Ligero";
+      if (p <= 147) return "Welter";
+      if (p <= 160) return "Mediano";
+      if (p <= 175) return "Semipesado";
+      if (p <= 200) return "Crucero";
+      return "Pesado";
+    }
+
+    // OBTENER MÉTRICAS DEL DASHBOARD (GET)
+    async function actualizarDashboard() {
+      try {
+        const respuesta = await fetch(`${API}/dashboard/metricas`);
+        if (!respuesta.ok) throw new Error();
+        const m = await respuesta.json();
+
+        document.getElementById('kpi-total').textContent = m.total_atletas;
+        document.getElementById('kpi-activos').textContent = m.activos;
+        document.getElementById('kpi-vencidos').textContent = m.vencidos;
+        document.getElementById('kpi-becados').textContent = m.becados;
+        document.getElementById('kpi-competidores').textContent = m.competidores;
+      } catch (error) {
+        console.warn('No se pudo actualizar el panel de estadísticas en vivo.');
+      }
+    }
+
+    // CARGAR NOMINA DE ATLETAS (GET)
+    async function cargarAtletas() {
+      try {
+        const respuesta = await fetch(`${API}/boxeadores`);
+        if (!respuesta.ok) throw new Error();
+        const atletas = await respuesta.json();
+
+        const tbody = document.getElementById('tbody-atletas');
+        const mobileContainer = document.getElementById('mobile-cards-container');
+        const emptyState = document.getElementById('empty-state');
+
+        tbody.innerHTML = '';
+        mobileContainer.innerHTML = '';
+
+        if (atletas.length === 0) {
+          emptyState.classList.remove('hidden');
+          actualizarDashboard();
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        atletas.forEach(a => {
+          const id = a.id;
+          const nombre = a.nombre || 'Atleta Anónimo';
+          const peso = a.peso_lbs || 0;
+          const categoria = a.division || 'S/D';
+          const estado = a.estado || 'Vencido';
+          const tipo = a.perfil || 'Recreativo';
+
+          // Fila Escritorio
+          tbody.innerHTML += `
+            <tr class="hover:bg-zinc-850/50 transition-colors border-b border-zinc-800">
+              <td class="py-3 px-5 text-zinc-500 font-mono font-bold">#${id}</td>
+              <td class="py-3 px-5">
+                <p class="font-bold text-white">${nombre}</p>
+                <p class="text-[10px] text-zinc-400">${tipo}</p>
+              </td>
+              <td class="py-3 px-5 font-semibold text-zinc-200">${peso} lbs</td>
+              <td class="py-3 px-5">
+                <span class="px-2.5 py-1 rounded-md text-[10px] font-black border uppercase tracking-wider ${colorCategoria(categoria)}">
+                  ${categoria}
+                </span>
+              </td>
+              <td class="py-3 px-5 text-center">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${colorEstadoPago(estado)}">
+                  ${estado}
+                </span>
+              </td>
+              <td class="py-3 px-5 text-right space-x-1 whitespace-nowrap">
+                <button onclick="verDetalle(${id})" class="text-zinc-300 hover:text-white bg-zinc-850 hover:bg-zinc-800 px-2 py-1.5 rounded-lg text-xs font-bold border border-zinc-700 transition">👁️ Ficha</button>
+                <button onclick="prepararEdicion(${id})" class="text-red-400 hover:text-white bg-zinc-850 hover:bg-zinc-800 px-2 py-1.5 rounded-lg text-xs font-bold border border-zinc-700 transition">✏️ Editar</button>
+                <button onclick="solicitarEliminacion(${id}, '${nombre}')" class="text-zinc-500 hover:text-red-400 bg-zinc-950 hover:bg-zinc-900 px-2 py-1.5 rounded-lg text-xs font-bold border border-zinc-800 transition">🗑️ Baja</button>
+              </td>
+            </tr>
+          `;
+
+          // Card Dispositivos Móviles
+          mobileContainer.innerHTML += `
+            <div class="bg-zinc-900 p-4 rounded-xl border border-zinc-800 space-y-3 shadow-md">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-[10px] font-mono font-bold text-zinc-500">ID Atleta #${id}</span>
+                  <h4 class="text-sm font-bold text-white mt-0.5">${nombre}</h4>
+                  <p class="text-[11px] text-zinc-400 font-medium">${tipo}</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${colorEstadoPago(estado)}">${estado}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 bg-zinc-950 p-2.5 rounded-lg border border-zinc-850 text-center">
+                <div>
+                  <p class="text-[9px] text-zinc-500 font-bold uppercase">Peso</p>
+                  <p class="text-xs font-bold text-zinc-200">${peso} Lbs</p>
+                </div>
+                <div>
+                  <p class="text-[9px] text-zinc-500 font-bold uppercase">División</p>
+                  <p class="text-xs font-bold text-red-400 uppercase tracking-wide">${categoria}</p>
+                </div>
+              </div>
+              <div class="flex justify-end gap-1.5 pt-2 border-t border-zinc-850">
+                <button onclick="verDetalle(${id})" class="text-[11px] bg-zinc-800 text-zinc-200 hover:text-white px-3 py-1.5 rounded-lg font-bold border border-zinc-700 transition">Ver Ficha</button>
+                <button onclick="prepararEdicion(${id})" class="text-[11px] bg-zinc-800 text-red-400 hover:text-red-300 px-3 py-1.5 rounded-lg font-bold border border-zinc-700 transition">Editar</button>
+                <button onclick="solicitarEliminacion(${id}, '${nombre}')" class="text-[11px] bg-zinc-950 text-zinc-500 px-3 py-1.5 rounded-lg font-bold border border-zinc-850 transition">Dar Baja</button>
+              </div>
+            </div>
+          `;
+        });
+
+        actualizarDashboard();
+      } catch (error) {
+        lanzarNotificacion('Error de red', 'No se pudieron recuperar los registros del gimnasio.', true);
+      }
+    }
+
+    // ENVIAR / REGISTRAR NUEVO ATLETA (POST)
+    document.getElementById('form-atleta').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('atleta-id').value;
+      const nombre = document.getElementById('nombre').value;
+      const telefono = document.getElementById('telefono').value;
+      const peso_lbs = parseFloat(document.getElementById('peso').value);
+      const edad = parseInt(document.getElementById('edad').value);
+      const tipo_cliente = document.getElementById('tipo_cliente').value;
+      const estado_pago = document.getElementById('estado_pago').value;
+      const observaciones = document.getElementById('observaciones').value;
+
+      const atletaDatos = {
+        nombre, telefono, peso_lbs, edad,
+        perfil: tipo_cliente,
+        estado: estado_pago,
+        notas: observaciones,
+        division: calcularCategoria(peso_lbs)
+      };
+
+      const esEdicion = id !== "";
+      const url = esEdicion ? `${API}/boxeador/${id}` : `${API}/boxeador`;
+      const metodo = esEdicion ? 'PUT' : 'POST';
+
+      try {
+        const respuesta = await fetch(url, {
+          method: metodo,
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify(atletaDatos)
+        });
+
+        if (respuesta.status === 201 || respuesta.ok) {
+          lanzarNotificacion(
+            esEdicion ? 'Ficha Modificada' : 'Inscripción Exitosa',
+            esEdicion ? 'Los datos del boxeador fueron actualizados.' : 'El atleta ha ingresado a la academia.'
+          );
+          cancelarEdicion();
+          cargarAtletas();
+        } else {
+          throw new Error();
+        }
+      } catch (error) {
+        lanzarNotificacion('Error del Servidor', 'No se pudo procesar la solicitud del atleta.', true);
+      }
+    });
+
+    // VER DETALLE INDIVIDUAL (GET /atleta/{id})
+    async function verDetalle(id) {
+      try {
+        const respuesta = await fetch(`${API}/boxeador/${id}`);
+        if (!respuesta.ok) throw new Error();
+        const a = await respuesta.json();
+
+        document.getElementById('ver-inicial').textContent = a.nombre.substring(0, 2).toUpperCase();
+        document.getElementById('ver-id').textContent = `#${a.id}`;
+        document.getElementById('ver-nombre').textContent = a.nombre;
+        document.getElementById('ver-telefono').textContent = `📞 ${a.telefono || 'Sin teléfono'}`;
+        document.getElementById('ver-edad').textContent = `${a.edad} Años`;
+        document.getElementById('ver-peso').textContent = `${a.peso_lbs} lbs`;
+        document.getElementById('ver-categoria').textContent = a.division || 'Pesado';
+        document.getElementById('ver-observaciones').textContent = a.notas || 'Ninguna observación cargada.';
+
+        const tagTipo = document.getElementById('ver-tipo');
+        tagTipo.textContent = a.perfil;
+        tagTipo.className = `px-3 py-1 rounded-full text-xs font-bold ${
+          a.perfil === 'Profesional' ? 'bg-amber-500/15 text-amber-400' : 'bg-zinc-800 text-zinc-300'
+        }`;
+
+        const tagEstado = document.getElementById('ver-estado');
+        tagEstado.textContent = a.estado;
+        tagEstado.className = `px-3 py-1 rounded-full text-xs font-bold ${colorEstadoPago(a.estado)}`;
+
+        abrirModal('modal-ver');
+      } catch (error) {
+        lanzarNotificacion('Error de lectura', 'No se pudo leer la ficha del peleador.', true);
+      }
+    }
+
+    // CARGAR ATLETA EN EDICIÓN
+    async function prepararEdicion(id) {
+      try {
+        const respuesta = await fetch(`${API}/boxeador/${id}`);
+        if (!respuesta.ok) throw new Error();
+        const a = await respuesta.json();
+
+        document.getElementById('atleta-id').value = a.id;
+        document.getElementById('nombre').value = a.nombre;
+        document.getElementById('telefono').value = a.telefono;
+        document.getElementById('edad').value = a.edad;
+        document.getElementById('peso').value = a.peso_lbs;
+        document.getElementById('tipo_cliente').value = a.perfil;
+        document.getElementById('estado_pago').value = a.estado;
+        document.getElementById('observaciones').value = a.notas;
+
+        previsualizarCategoria(a.peso_lbs);
+
+        // Modifica textos estéticos para modo edición
+        document.getElementById('form-title').textContent = `Modificar Ficha #${a.id}`;
+        document.getElementById('btn-submit-form').querySelector('span').textContent = 'Guardar Cambios';
+        document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+
+        // Hace scroll al formulario en móviles
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      } catch (error) {
+        lanzarNotificacion('Error de carga', 'No se pudo precargar los datos para editar.', true);
+      }
+    }
+
+    // CANCELAR EDICIÓN (RESTAURA FORMULARIO)
+    function cancelarEdicion() {
+      document.getElementById('form-atleta').reset();
+      document.getElementById('atleta-id').value = "";
+      document.getElementById('form-title').textContent = "Afiliar Nuevo Atleta";
+      document.getElementById('btn-submit-form').querySelector('span').textContent = 'Inscribir Atleta';
+      document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+      previsualizarCategoria("");
+    }
+
+    // SOLICITAR ELIMINACIÓN
+    function solicitarEliminacion(id, nombre) {
+      idEliminarGlobal = id;
+      document.getElementById('eliminar-nombre').textContent = nombre;
+      abrirModal('modal-eliminar');
+    }
+
+    // ELIMINAR REGISTRO DEFINITIVAMENTE (DELETE)
+    document.getElementById('confirm-btn-eliminar').addEventListener('click', async () => {
+      if (!idEliminarGlobal) return;
+
+      try {
+        const respuesta = await fetch(`${API}/boxeador/${idEliminarGlobal}`, {
+          method: 'DELETE'
+        });
+
+        if (respuesta.status === 204 || respuesta.ok) {
+          lanzarNotificacion('Atleta de Baja', 'El boxeador ha sido retirado de los registros.', false);
+          cerrarModal('modal-eliminar');
+          cargarAtletas();
+        } else {
+          throw new Error();
+        }
+      } catch (error) {
+        lanzarNotificacion('Error', 'No se pudo retirar la afiliación.', true);
+      } finally {
+        idEliminarGlobal = null;
+      }
+    });
+
+    // Listeners del sistema
+    document.getElementById('btn-actualizar').addEventListener('click', cargarAtletas);
+
+    // Arrancar el Dashboard al cargar la ventana
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarAtletas();
+    });
+  </script>
+</body>
+</html>
